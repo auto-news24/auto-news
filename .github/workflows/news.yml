@@ -1,3 +1,4 @@
+
 name: Auto News
 
 on:
@@ -11,29 +12,32 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: ffmpeg ও বাংলা ফন্ট
+      - name: Install FFmpeg and Bangla Font
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-core
 
-      - name: প্যাকেজ ইনস্টল
+      - name: Install Packages
         run: pip install -r requirements.txt
 
-      - name: চালানো
+      - name: Run Auto News
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python auto_news.py
 
-      - name: পোস্ট হওয়া তালিকা সেভ
+      - name: Save Posted News
         run: |
           git config user.name "news-bot"
           git config user.email "bot@users.noreply.github.com"
