@@ -1,5 +1,4 @@
 feedparser
 requests
-pillow
-anthropic
+Pillow
 gTTS
