@@ -368,69 +368,29 @@ def make_reel(image_path, script, name):
 
 
 # ========== FACEBOOK REELS UPLOAD ==========
-
 def post_reel(video_path, caption):
+    # ভিডিও আপলোড বন্ধ, এখন ছবি+লেখার পোস্ট হবে
+    image_path = video_path
+    endpoint = f"{GRAPH_API}/{FB_PAGE_ID}/photos"
 
-    endpoint = f"{GRAPH_API}/{FB_PAGE_ID}/video_reels"
-
-    # Step 1: Start upload
-    start_response = requests.post(
-        endpoint,
-        data={
-            "upload_phase": "start",
-            "access_token": FB_PAGE_TOKEN
-        },
-        timeout=60
-    )
-
-    start_response.raise_for_status()
-    start = start_response.json()
-
-    video_id = start.get("video_id")
-    upload_url = start.get("upload_url")
-
-    if not video_id or not upload_url:
-        raise RuntimeError(f"Facebook start failed: {start}")
-
-    # Step 2: Upload video
-    file_size = os.path.getsize(video_path)
-
-    with open(video_path, "rb") as video_file:
-        upload = requests.post(
-            upload_url,
-            headers={
-                "Authorization": "OAuth " + FB_PAGE_TOKEN,
-                "offset": "0",
-                "file_size": str(file_size)
+    with open(image_path, "rb") as img:
+        response = requests.post(
+            endpoint,
+            data={
+                "message": caption,
+                "access_token": FB_PAGE_TOKEN
             },
-            data=video_file,
-            timeout=600
+            files={"source": img},
+            timeout=120
         )
 
-    upload.raise_for_status()
+    response.raise_for_status()
+    result = response.json()
 
-    # Step 3: Publish Reel
-    finish = requests.post(
-        endpoint,
-        data={
-            "upload_phase": "finish",
-            "video_id": video_id,
-            "video_state": "PUBLISHED",
-            "description": caption,
-            "is_ai_generated": "true",
-            "access_token": FB_PAGE_TOKEN
-        },
-        timeout=120
-    )
+    if "id" not in result:
+        raise RuntimeError(f"Facebook photo failed: {result}")
 
-    finish.raise_for_status()
-    result = finish.json()
-
-    if result.get("success") is not True:
-        raise RuntimeError(f"Facebook publish failed: {result}")
-
-    print("Facebook Reel published:", video_id)
-
+    print("Facebook photo published:", result["id"])
     return True
 
 
