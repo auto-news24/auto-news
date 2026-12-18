@@ -384,7 +384,8 @@ def post_reel(video_path, caption):
             timeout=120
         )
 
-    response.raise_for_status()
+        if not response.ok:
+        raise RuntimeError(f"FB error: {response.text}")
     result = response.json()
 
     if "id" not in result:
